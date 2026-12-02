@@ -1,0 +1,261 @@
+{% extends "konfigurator/base.html" %}
+{% load static %}
+{% block klasa_body %}app{% endblock %}
+{% block head %}
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+{{ katalog|json_script:"katalog" }}
+<script type="module" src="{% static 'konfigurator/konfigurator.js' %}"></script>
+{% endblock %}
+
+{% block tresc %}
+<main class="konfigurator">
+  <section class="scena-wrap" aria-label="Podgląd 3D drzwi">
+    <div id="scena" class="scena"></div>
+    <div class="scena-gora">
+      <div class="przelacznik" role="group" aria-label="Widok">
+        <button type="button" data-widok="zewnatrz" aria-pressed="true">Na zewnątrz</button>
+        <button type="button" data-widok="wewnatrz" aria-pressed="false">Od środka</button>
+      </div>
+      <div class="scena-akcje">
+        <button type="button" class="ikona-btn" id="btn-otworz">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3h9v18M14 4l5 2v14l-5 1M11 12h.01"/></svg><span>Otwórz drzwi</span>
+        </button>
+        <button type="button" class="ikona-btn" id="btn-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Kopiuj link</span>
+        </button>
+      </div>
+    </div>
+    <p class="scena-podpowiedz">Przeciągnij, aby obrócić · kółko lub szczypnięcie, aby przybliżyć</p>
+    <p class="uwagi-sceny" id="uwagi-sceny" hidden></p>
+    <div class="info" id="info" role="status" aria-live="polite"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel-tresc">
+      <header class="panel-naglowek">
+        <p class="kicker">Konfigurator drzwi zewnętrznych</p>
+        <h1>Zaprojektuj swoje drzwi</h1>
+        <p class="lead">Wybierz model, kolor, przeszklenie i dodatki. Zmiany widzisz od razu w podglądzie, a zapytanie trafi do handlowca z kompletem parametrów.</p>
+      </header>
+
+      <form id="konfiguracja" autocomplete="off">
+        {% csrf_token %}
+
+        <details class="krok" open>
+          <summary><span class="nr">01</span><span class="krok-tytul">Model</span><span class="wybrane" data-wybrane="model"></span></summary>
+          <div class="siatka-modeli">
+            {% for m in katalog.modele %}
+            <label class="opcja karta-modelu">
+              <input type="radio" name="model" value="{{ m.kod }}" {% if forloop.first %}checked{% endif %}>
+              <span class="miniatura" data-wzor="{{ m.wzor }}"></span>
+              <span class="nazwa">{{ m.nazwa }}</span>
+              <span class="cena-od">od {{ m.cena|floatformat:"0g" }} zł</span>
+            </label>
+            {% endfor %}
+          </div>
+        </details>
+
+        <details class="krok" open>
+          <summary><span class="nr">02</span><span class="krok-tytul">Kolory</span><span class="wybrane" data-wybrane="kolor"></span></summary>
+          <p class="etykieta-grupy">Skrzydło na zewnątrz</p>
+          {% include "konfigurator/_probki.html" with nazwa="kolor" kolory=katalog.kolory domyslny=katalog.kolory.0.kod tytul="Kolor skrzydła na zewnątrz" %}
+          <label class="przelacznik-opcji">
+            <input type="checkbox" name="taki_sam" checked>
+            <span>Od środka ten sam kolor</span>
+            <small>Inny kolor od środka: +{{ katalog.dwa_kolory_doplata|floatformat:"0g" }} zł</small>
+          </label>
+          <div id="grupa-koloru-wew" hidden>
+            <p class="etykieta-grupy">Skrzydło od środka</p>
+            {% include "konfigurator/_probki.html" with nazwa="kolor_wew" kolory=katalog.kolory domyslny="bialy" tytul="Kolor skrzydła od środka" %}
+          </div>
+          <div id="grupa-paneli">
+            <p class="etykieta-grupy">Panele i zdobienia <small>(kasetony, frezy, ramka, listwa; +{{ katalog.doplaty_kolorow.panele.standard|floatformat:"0g" }} zł, z palety RAL +{{ katalog.doplaty_kolorow.panele.ral|floatformat:"0g" }} zł)</small></p>
+            {% include "konfigurator/_probki.html" with nazwa="kolor_paneli" kolory=katalog.kolory jak_skrzydlo=1 tytul="Kolor paneli i zdobień" %}
+          </div>
+          <p class="uwaga-opcji" id="brak-paneli" hidden></p>
+          <p class="uwaga-opcji">Kolor spoza wzornika: paleta RAL +{{ katalog.doplaty_kolorow.ral|floatformat:"0g" }} zł, dowolny kolor +{{ katalog.doplaty_kolorow.wlasny|floatformat:"0g" }} zł za stronę. Kolory na ekranie są poglądowe.</p>
+        </details>
+
+        <details class="krok" open>
+          <summary><span class="nr">03</span><span class="krok-tytul">Przeszklenie</span><span class="wybrane" data-wybrane="przeszklenie"></span></summary>
+          <div class="lista-opcji">
+            {% for p in katalog.przeszklenia %}
+            <label class="opcja wiersz">
+              <input type="radio" name="przeszklenie" value="{{ p.kod }}" {% if forloop.first %}checked{% endif %}>
+              <span class="ikona-ukladu uklad-{{ p.uklad }}" aria-hidden="true"></span>
+              <span class="nazwa">{{ p.nazwa }}</span>
+              <span class="doplata">{% if p.doplata != "0.00" %}+{{ p.doplata|floatformat:"0g" }} zł{% endif %}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div id="grupa-szkla" hidden>
+            <p class="etykieta-grupy">Rodzaj szkła</p>
+            <div class="chipy">
+              {% for s in katalog.szkla %}
+              <label class="opcja chip">
+                <input type="radio" name="szklo" value="{{ s.kod }}" {% if forloop.first %}checked{% endif %}>
+                <span><i class="szklo-probka{% if s.matowe %} mat{% endif %}" style="--k: {{ s.odcien }}"></i>{{ s.nazwa }}{% if s.doplata != "0.00" %} <em>+{{ s.doplata|floatformat:"0g" }} zł</em>{% endif %}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+        </details>
+
+        <details class="krok" open>
+          <summary><span class="nr">04</span><span class="krok-tytul">Uchwyt i okucia</span><span class="wybrane" data-wybrane="uchwyt"></span></summary>
+          <div class="lista-opcji">
+            {% for u in katalog.uchwyty %}
+            <label class="opcja wiersz">
+              <input type="radio" name="uchwyt" value="{{ u.kod }}" {% if forloop.first %}checked{% endif %}>
+              <span class="nazwa">{{ u.nazwa }}<small>{{ u.opis }}</small></span>
+              <span class="doplata">{% if u.doplata != "0.00" %}+{{ u.doplata|floatformat:"0g" }} zł{% else %}w cenie{% endif %}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <p class="etykieta-grupy">Kolor okuć</p>
+          <div class="chipy">
+            {% for o in katalog.okucia %}
+            <label class="opcja chip">
+              <input type="radio" name="okucia" value="{{ o.kod }}" {% if forloop.first %}checked{% endif %}>
+              <span><i class="metal-probka" style="--k: {{ o.hex }}"></i>{{ o.nazwa }}{% if o.doplata != "0" %} <em>+{{ o.doplata }} zł</em>{% endif %}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </details>
+
+        <details class="krok" open>
+          <summary><span class="nr">05</span><span class="krok-tytul">Wymiar i kierunek</span><span class="wybrane" data-wybrane="wymiar"></span></summary>
+          <p class="etykieta-grupy">Szerokość skrzydła</p>
+          <div class="segmenty">
+            {% for s in katalog.szerokosci %}
+            <label class="opcja segment">
+              <input type="radio" name="szerokosc" value="{{ s.cm }}" {% if s.cm == 90 %}checked{% endif %}>
+              <span>{{ s.cm }} cm{% if s.doplata != "0" %}<em>+{{ s.doplata }} zł</em>{% endif %}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <p class="etykieta-grupy">Kierunek otwierania <small>(patrząc od zewnątrz, drzwi otwierane do środka)</small></p>
+          <div class="segmenty">
+            {% for k in katalog.kierunki %}
+            <label class="opcja segment">
+              <input type="radio" name="kierunek" value="{{ k.kod }}" {% if forloop.first %}checked{% endif %}>
+              <span>{{ k.nazwa }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </details>
+
+        <details class="krok" open>
+          <summary><span class="nr">06</span><span class="krok-tytul">Dodatki</span><span class="wybrane" data-wybrane="dodatki"></span></summary>
+          <div class="lista-opcji">
+            {% for d in katalog.wyposazenie %}
+            <label class="opcja wiersz checkbox">
+              <input type="checkbox" name="dodatki" value="{{ d.kod }}">
+              <span class="nazwa">{{ d.nazwa }}<small>{{ d.opis }}</small></span>
+              <span class="doplata">+{{ d.doplata|floatformat:"0g" }} zł</span>
+            </label>
+            {% endfor %}
+          </div>
+          <label class="pole" id="pole-numeru" hidden>
+            <span>Numer domu</span>
+            <input type="text" name="numer" maxlength="{{ katalog.maks_numer }}" inputmode="text" placeholder="np. 12A">
+          </label>
+        </details>
+        <details class="krok">
+          <summary><span class="nr">07</span><span class="krok-tytul">Otoczenie w podglądzie</span><span class="wybrane" data-wybrane="otoczenie"></span></summary>
+          <p class="uwaga-opcji uwaga-gora">Nie wpływa na cenę. Ustaw elewację i wnętrze podobne do swojego domu, żeby lepiej ocenić, jak drzwi będą wyglądać.</p>
+          <p class="etykieta-grupy">Elewacja (ściana na zewnątrz)</p>
+          {% include "konfigurator/_probki.html" with nazwa="elewacja" kolory=katalog.otoczenie.elewacja domyslny=katalog.otoczenie_domyslne.elewacja tytul="Kolor elewacji" %}
+          <p class="etykieta-grupy">Ściany w środku</p>
+          {% include "konfigurator/_probki.html" with nazwa="sciany_wew" kolory=katalog.otoczenie.sciany_wew domyslny=katalog.otoczenie_domyslne.sciany_wew tytul="Kolor ścian w środku" %}
+          <p class="etykieta-grupy">Podłoga w środku (panele lub płytki)</p>
+          {% include "konfigurator/_probki.html" with nazwa="podloga" kolory=katalog.otoczenie.podloga domyslny=katalog.otoczenie_domyslne.podloga bez_palety=1 %}
+          <button type="button" class="link-btn" id="btn-pokaz-wnetrze">Pokaż wnętrze w podglądzie</button>
+        </details>
+      </form>
+    </div>
+
+    <footer class="podsumowanie">
+      <div class="cena-blok">
+        <span class="cena-etykieta">Cena orientacyjna brutto</span>
+        <output class="cena" id="cena">—</output>
+        <button type="button" class="link-btn" id="btn-rozbicie" aria-expanded="false" aria-controls="rozbicie">Co składa się na cenę?</button>
+      </div>
+      <button type="button" class="btn-glowny" id="btn-zapytanie">Wyślij zapytanie</button>
+      <ul class="rozbicie" id="rozbicie" hidden></ul>
+    </footer>
+  </aside>
+</main>
+
+<dialog class="dialog" id="dialog-zapytania" aria-labelledby="tytul-zapytania">
+  <button type="button" class="zamknij" data-zamknij aria-label="Zamknij">×</button>
+  <div class="dialog-siatka">
+    <div class="dialog-konfiguracja">
+      <img id="podglad-zapytania" alt="Podgląd skonfigurowanych drzwi">
+      <ul id="podsumowanie-zapytania" class="podsumowanie-lista"></ul>
+      <p class="suma">Razem orientacyjnie <b id="suma-zapytania"></b></p>
+    </div>
+    <form id="form-zapytania" class="dialog-form" novalidate>
+      {% csrf_token %}
+      <h2 id="tytul-zapytania">Zapytaj o te drzwi</h2>
+      <p class="lead">Handlowiec dostanie Twoją konfigurację razem z podglądem i odezwie się z ofertą, zwykle w ciągu jednego dnia roboczego.</p>
+      <label class="pole"><span>Imię i nazwisko</span><input name="imie" required autocomplete="name"><em class="blad" data-pole="imie"></em></label>
+      <div class="dwa">
+        <label class="pole"><span>E-mail</span><input name="email" type="email" required autocomplete="email"><em class="blad" data-pole="email"></em></label>
+        <label class="pole"><span>Telefon <small>(opcjonalnie)</small></span><input name="telefon" type="tel" autocomplete="tel"><em class="blad" data-pole="telefon"></em></label>
+      </div>
+      <label class="pole"><span>Miejscowość lub kod pocztowy</span><input name="miejscowosc" autocomplete="postal-code"><em class="blad" data-pole="miejscowosc"></em></label>
+      <label class="pole"><span>Wiadomość <small>(opcjonalnie)</small></span><textarea name="wiadomosc" rows="3" placeholder="Np. wymiar otworu, termin, pytanie o montaż"></textarea></label>
+      <label class="zgoda"><input type="checkbox" name="montaz"><span>Interesuje mnie również montaż</span></label>
+      <label class="zgoda"><input type="checkbox" name="zgoda" required><span>{{ form.zgoda.label }}</span></label>
+      <em class="blad" data-pole="zgoda"></em>
+      <input type="text" name="strona" class="pulapka" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <em class="blad" data-pole="__all__"></em>
+      <button type="submit" class="btn-glowny">Wyślij zapytanie</button>
+    </form>
+  </div>
+</dialog>
+<dialog class="dialog dialog-palety" id="dialog-palety" aria-labelledby="tytul-palety">
+  <button type="button" class="zamknij" data-zamknij aria-label="Zamknij">×</button>
+  <div class="paleta-wnetrze">
+    <header>
+      <h2 id="tytul-palety">Wybierz kolor</h2>
+      <div class="segmenty paleta-zakladki" role="tablist">
+        <label class="opcja segment"><input type="radio" name="zakladka_palety" value="ral" checked><span>Paleta RAL <em id="cena-ral"></em></span></label>
+        <label class="opcja segment"><input type="radio" name="zakladka_palety" value="wlasny"><span>Dowolny kolor <em id="cena-wlasny"></em></span></label>
+      </div>
+    </header>
+    <section class="paleta-ral" data-zakladka="ral">
+      <input type="search" class="szukaj-ral" placeholder="Szukaj: numer lub nazwa, np. 7016, zieleń, antracyt" aria-label="Szukaj koloru RAL">
+      <div class="grupy-ral">
+        {% for g in katalog.ral %}
+        <section class="grupa-ral">
+          <h3>{{ g.nazwa }}</h3>
+          <div class="siatka-ral">
+            {% for k in g.kolory %}<button type="button" class="ral" data-kod="{{ k.kod }}" data-szukaj="{{ k.nr }} {{ k.nazwa|lower }}" style="--k: {{ k.hex }}" title="RAL {{ k.nr }} {{ k.nazwa }}"><i></i><span>{{ k.nr }}</span></button>{% endfor %}
+          </div>
+        </section>
+        {% endfor %}
+        <p class="brak-wynikow" hidden>Nie ma takiego koloru RAL. Spróbuj zakładki „Dowolny kolor”.</p>
+      </div>
+    </section>
+    <section class="paleta-wlasna" data-zakladka="wlasny" hidden>
+      <div class="wlasny-podglad"><i id="wlasny-probka"></i></div>
+      <div class="wlasny-pola">
+        <label class="pole"><span>Wybierz na kole kolorów</span><input type="color" id="wlasny-kolor" value="#2e4a62"></label>
+        <label class="pole"><span>…albo wpisz kod HEX</span><input type="text" id="wlasny-hex" value="#2E4A62" maxlength="7" spellcheck="false" autocomplete="off"></label>
+        <p class="uwaga-opcji">Dobierzemy najbliższy lakier i przed produkcją wyślemy próbnik koloru do akceptacji.</p>
+        <button type="button" class="btn-glowny" id="wlasny-zastosuj">Zastosuj ten kolor</button>
+      </div>
+    </section>
+    <footer class="paleta-stopka"><span id="paleta-hover">Najedź na kolor, aby zobaczyć nazwę.</span></footer>
+  </div>
+</dialog>
+{% endblock %}

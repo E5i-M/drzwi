@@ -1,0 +1,26 @@
+{% extends "konfigurator/base.html" %}
+{% block tytul %}Zapytanie wysłane · {{ PRODUCENT }}{% endblock %}
+{% block tresc %}
+<main class="strona dziekujemy">
+  <div class="dziekujemy-tekst">
+    <p class="kicker">Zapytanie {{ z.numer }}</p>
+    <h1>Dziękujemy, {{ z.imie.split.0 }}.</h1>
+    <p class="lead">Twoja konfiguracja jest już u handlowca. Odezwiemy się na <b>{{ z.email }}</b>{% if z.telefon %} lub pod numer <b>{{ z.telefon }}</b>{% endif %} z ofertą i terminem realizacji.</p>
+    <table class="tabela-konfiguracji">
+      {% for p in z.podsumowanie.pozycje %}
+      <tr><th>{{ p.etykieta }}</th><td>{{ p.wartosc }}</td></tr>
+      {% endfor %}
+      <tr class="razem"><th>Cena orientacyjna</th><td>{{ z.cena_orientacyjna|floatformat:"0g" }} zł brutto</td></tr>
+    </table>
+    <p class="drobne">Cena jest orientacyjna. Ostateczną potwierdzimy po weryfikacji wymiarów otworu.</p>
+    <div class="przyciski">
+      <a class="btn-glowny" href="{{ z.link_konfiguracji }}">Wróć do tej konfiguracji</a>
+      <a class="btn-drugi" href="{% url 'konfigurator' %}">Skonfiguruj inne drzwi</a>
+    </div>
+  </div>
+  {% if z.podglad %}<img class="dziekujemy-podglad" src="{{ z.podglad.url }}" alt="Podgląd skonfigurowanych drzwi">{% endif %}
+  <aside class="demo-notka">
+    <b>Tak to widzi producent.</b> To zapytanie jest już w <a href="{% url 'admin:konfigurator_zapytanie_changelist' %}">panelu handlowca</a>: z podglądem 3D, rozpisaną konfiguracją i przyciskiem, który otwiera ją ponownie w konfiguratorze. Konto demo: <code>admin</code> / <code>demoadmin</code>.
+  </aside>
+</main>
+{% endblock %}

@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: konfigurator-drzwi
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn drzwi3d.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost
+      - key: DJANGO_SERWUJ_MEDIA
+        value: "1"
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: wlasciciel
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: admin@example.com
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

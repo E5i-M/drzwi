@@ -1,0 +1,28 @@
+{% extends "admin/index.html" %}
+{% load statystyki_tagi humanize %}
+{% block content %}
+{% if perms.konfigurator.view_zapytanie %}
+{% skrot_statystyk as k %}
+<a class="skrot-statystyk" href="{% url 'statystyki' %}">
+  <span class="skrot-tytul">Ostatnie 7 dni <b>Otwórz pełne statystyki →</b></span>
+  <span class="skrot-liczby">
+    <span><b>{{ k.odwiedzajacy|intcomma }}</b>odwiedzających</span>
+    <span><b>{{ k.zapytania }}</b>zapytań</span>
+    <span><b>{{ k.zamowienia }}</b>zamówień</span>
+    <span><b>{{ k.przychod|floatformat:"0g" }} zł</b>przychodu</span>
+    {% if k.zalegle %}<span class="alarm"><b>{{ k.zalegle }}</b>zapytań czeka &gt; 24 h</span>{% endif %}
+  </span>
+</a>
+<style>
+  .skrot-statystyk { display: block; margin: 0 0 24px; padding: 18px 22px; border: 1px solid var(--hairline-color); border-radius: 8px; background: var(--darkened-bg); color: var(--body-fg) !important; text-decoration: none !important; }
+  .skrot-statystyk:hover { border-color: var(--link-fg); }
+  .skrot-tytul { display: flex; justify-content: space-between; font-size: 13px; color: var(--body-quiet-color); }
+  .skrot-tytul b { color: var(--link-fg); }
+  .skrot-liczby { display: flex; flex-wrap: wrap; gap: 12px 36px; margin-top: 10px; }
+  .skrot-liczby span { display: flex; flex-direction: column; font-size: 12px; color: var(--body-quiet-color); }
+  .skrot-liczby b { font-size: 24px; color: var(--body-fg); font-weight: 600; }
+  .skrot-liczby .alarm b { color: var(--error-fg, #ba2121); }
+</style>
+{% endif %}
+{{ block.super }}
+{% endblock %}

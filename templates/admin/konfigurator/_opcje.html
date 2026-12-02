@@ -1,0 +1,13 @@
+<div class="st-opcje">
+  <h3>{{ tytul }}</h3>
+  <table class="st-tabela">
+    <thead><tr><th>Opcja</th><th>{% if udzial %}W % zapytań{% else %}Zapytania{% endif %}</th><th class="l">Oglądane</th><th class="l">Konw.</th><th class="l">Zamów.</th></tr></thead>
+    <tbody>
+      {% for w in wiersze|slice:":8" %}
+      <tr><td>{{ w.nazwa }}</td>
+          <td class="st-z-paskiem"><span class="st-pasek" style="--w: {{ w.pasek }}%"></span>{% if udzial %}{{ w.udzial|floatformat:0 }}%{% else %}{{ w.zapytania }}{% endif %}</td>
+          <td class="l">{{ w.ogladane }}</td><td class="l">{% if w.konwersja is not None %}{{ w.konwersja|floatformat:0 }}%{% else %}—{% endif %}</td><td class="l">{{ w.zamowienia }}</td></tr>
+      {% empty %}<tr><td colspan="5" class="st-szare">Brak danych.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

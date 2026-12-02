@@ -1,0 +1,9 @@
+{% load humanize %}<div class="st-kafel">
+  <span class="st-kafel-nazwa">{{ nazwa }}</span>
+  <span class="st-kafel-wartosc">{% if wartosc is None %}—{% elif waluta %}{{ wartosc|floatformat:"0g" }}{% elif jednostka == "%" or jednostka == "h" %}{{ wartosc|floatformat:1 }}{% else %}{{ wartosc|intcomma }}{% endif %}{% if wartosc is not None and jednostka %}<small>{{ jednostka }}</small>{% endif %}</span>
+  {% if zmiana is not None %}
+  <span class="st-zmiana {% if zmiana > 0 %}{% if odwrotnie %}gorzej{% else %}lepiej{% endif %}{% elif zmiana < 0 %}{% if odwrotnie %}lepiej{% else %}gorzej{% endif %}{% endif %}">
+    {% if zmiana > 0 %}▲ +{% elif zmiana < 0 %}▼ {% endif %}{{ zmiana|floatformat:"-1" }}%<small> vs poprz.</small>
+  </span>
+  {% else %}<span class="st-zmiana">brak porównania</span>{% endif %}
+</div>

@@ -1,0 +1,197 @@
+{% extends "admin/base_site.html" %}
+{% load static humanize %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'konfigurator/statystyki.css' %}">{% endblock %}
+
+{% block content_title %}{% endblock %}
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Start</a> › Statystyki</div>
+{% endblock %}
+
+{% block content %}
+<div class="st">
+  <header class="st-naglowek">
+    <div>
+      <h1>Statystyki sprzedaży i ruchu</h1>
+      <p class="st-opis">{{ s.od|date:"j E Y" }} – {{ s.do|date:"j E Y" }} · {% if s.porownanie %}porównanie z poprzednim okresem tej samej długości{% else %}brak porównania: poprzedni okres sięga sprzed początku zbierania danych{% endif %}</p>
+    </div>
+    <nav class="st-filtry" aria-label="Okres">
+      {% for d, nazwa in okresy %}<a href="?dni={{ d }}" {% if d == s.dni %}aria-current="true"{% endif %}>{{ nazwa }}</a>{% endfor %}
+      <a class="st-eksport" href="{% url 'statystyki_csv' %}?dni={{ s.dni }}">Eksport zapytań CSV</a>
+    </nav>
+  </header>
+
+  {% if s.zalegle %}
+  <a class="st-alarm" href="{% url 'admin:konfigurator_zapytanie_changelist' %}?status__exact=nowe">
+    <b>{{ s.zalegle }}</b> {% if s.zalegle == 1 %}zapytanie czeka{% else %}zapytań czeka{% endif %} na pierwszy kontakt dłużej niż 24 godziny. Pokaż →
+  </a>
+  {% endif %}
+
+  {# ---------------- KPI ---------------- #}
+  <section class="st-kafle" aria-label="Najważniejsze liczby">
+    {% include "admin/konfigurator/_kafel.html" with nazwa="Przychód" wartosc=s.w.przychod jednostka="zł" zmiana=s.zmiany.przychod waluta=1 %}
+    {% include "admin/konfigurator/_kafel.html" with nazwa="Zamówienia" wartosc=s.w.zamowienia zmiana=s.zmiany.zamowienia %}
+    {% include "admin/konfigurator/_kafel.html" with nazwa="Średnia wartość zamówienia" wartosc=s.w.srednia jednostka="zł" zmiana=s.zmiany.srednia waluta=1 %}
+    {% include "admin/konfigurator/_kafel.html" with nazwa="Zapytania" wartosc=s.w.zapytania zmiana=s.zmiany.zapytania %}
+    {% include "admin/konfigurator/_kafel.html" with nazwa="Wartość zapytań (orient.)" wartosc=s.w.wartosc_zapytan jednostka="zł" zmiana=s.zmiany.wartosc_zapytan waluta=1 %}
+    {% include "admin/konfigurator/_kafel.html" with nazwa="Odwiedzający" wartosc=s.w.odwiedzajacy zmiana=s.zmiany.odwiedzajacy %}
+    {% include "admin/konfigurator/_kafel.html" with nazwa="Odsłony" wartosc=s.w.odslony zmiana=s.zmiany.odslony %}
+    {% include "admin/konfigurator/_kafel.html" with nazwa="Konwersja na zapytanie" wartosc=s.w.konwersja jednostka="%" zmiana=s.zmiany.konwersja %}
+    {% include "admin/konfigurator/_kafel.html" with nazwa="Śr. czas pierwszej reakcji" wartosc=s.w.reakcja_h jednostka="h" zmiana=s.zmiany.reakcja_h odwrotnie=1 %}
+    {% include "admin/konfigurator/_kafel.html" with nazwa="Pobrania checklisty" wartosc=s.w.checklisty zmiana=s.zmiany.checklisty %}
+  </section>
+
+  {# ---------------- trendy ---------------- #}
+  <section class="st-siatka st-3">
+    <figure class="st-karta">
+      <figcaption><h2>Odwiedzający dziennie</h2></figcaption>
+      <div class="st-wykres" data-wykres="linia" data-seria="odwiedzajacy" data-jednostka="odwiedzających"></div>
+    </figure>
+    <figure class="st-karta">
+      <figcaption><h2>Zapytania dziennie</h2></figcaption>
+      <div class="st-wykres" data-wykres="slupki" data-seria="zapytania" data-jednostka="zapytań"></div>
+    </figure>
+    <figure class="st-karta">
+      <figcaption><h2>Przychód z zamówień</h2></figcaption>
+      <div class="st-wykres" data-wykres="slupki" data-seria="przychod" data-jednostka="zł" data-waluta="1"></div>
+    </figure>
+  </section>
+
+  {# ---------------- lejek + statusy ---------------- #}
+  <section class="st-siatka st-2">
+    <div class="st-karta">
+      <h2>Lejek konfiguratora</h2>
+      <p class="st-pod">Unikalne osoby na każdym etapie; procent względem wejść i względem poprzedniego kroku.</p>
+      <ol class="st-lejek">
+        {% for e in s.lejek %}
+        <li style="--w: {{ e.proc|stringformat:'.1f' }}%; --krok: {{ forloop.counter0 }}">
+          <span class="st-lejek-nazwa">{{ e.nazwa }}</span>
+          <span class="st-lejek-pasek"><i></i></span>
+          <span class="st-lejek-liczba"><b>{{ e.n|intcomma }}</b> {{ e.proc|floatformat:1 }}%{% if e.z_poprzedniego is not None %}<small>{{ e.z_poprzedniego|floatformat:1 }}% z poprz.</small>{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ol>
+      <ul class="st-mini">
+        {% for z in s.zaangazowanie %}<li><b>{{ z.wartosc|floatformat:"-1" }}{{ z.jednostka }}</b>{{ z.nazwa }}</li>{% endfor %}
+        <li><b>{{ s.montaz|floatformat:"-1" }}%</b>Zapytań z prośbą o montaż</li>
+        <li><b>{{ s.dwukolorowe|floatformat:"-1" }}%</b>Zapytań z innym kolorem od środka</li>
+        <li><b>{{ s.spoza_wzornika|floatformat:"-1" }}%</b>Zapytań z kolorem RAL lub indywidualnym</li>
+      </ul>
+    </div>
+    <div class="st-karta">
+      <h2>Lejek sprzedaży teraz</h2>
+      <p class="st-pod">Wszystkie zapytania według statusu, niezależnie od wybranego okresu.</p>
+      <table class="st-tabela">
+        <thead><tr><th>Status</th><th class="l">Zapytania</th><th class="l">Wartość orient.</th></tr></thead>
+        <tbody>
+          {% for st in s.statusy %}
+          <tr><td><a href="{% url 'admin:konfigurator_zapytanie_changelist' %}?status__exact={{ st.kod }}"><span class="st-status st-status-{{ st.kod }}"></span>{{ st.nazwa }}</a></td>
+              <td class="l">{{ st.n }}</td><td class="l">{{ st.wartosc|floatformat:"0g" }} zł</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <h3>Handlowcy w wybranym okresie</h3>
+      <table class="st-tabela">
+        <thead><tr><th>Osoba</th><th class="l">Zapytania</th><th class="l">Otwarte</th><th class="l">Zamów.</th><th class="l">Skut.</th><th class="l">Przychód</th><th class="l">Reakcja</th></tr></thead>
+        <tbody>
+          {% for h in s.handlowcy %}
+          <tr{% if h.nieprzypisane %} class="st-szare"{% endif %}><td>{{ h.nazwa }}</td><td class="l">{{ h.zapytania }}</td><td class="l">{{ h.otwarte }}</td><td class="l">{{ h.zamowienia }}</td>
+              <td class="l">{{ h.konwersja|floatformat:"0" }}%</td><td class="l">{{ h.przychod|floatformat:"0g" }} zł</td><td class="l">{% if h.reakcja_h is not None %}{{ h.reakcja_h|floatformat:1 }} h{% else %}—{% endif %}</td></tr>
+          {% empty %}<tr><td colspan="7" class="st-szare">Brak zapytań w tym okresie.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {# ---------------- produkty ---------------- #}
+  <section class="st-karta">
+    <h2>Co klienci oglądają, a o co pytają</h2>
+    <p class="st-pod"><b>Oglądane</b> = osoby, które wybrały opcję w konfiguratorze. <b>Zapytania</b> i <b>zamówienia</b> = ile razy opcja była w wysłanej konfiguracji. <b>Konwersja</b> = zapytania / oglądane: niska przy dużym zainteresowaniu to sygnał do sprawdzenia ceny lub zdjęć.</p>
+    <div class="st-siatka st-2 st-bez-odstepu">
+      {% include "admin/konfigurator/_opcje.html" with tytul="Modele" wiersze=s.opcje.model %}
+      {% include "admin/konfigurator/_opcje.html" with tytul="Kolory zewnętrzne" wiersze=s.opcje.kolor %}
+      {% include "admin/konfigurator/_opcje.html" with tytul="Przeszklenia" wiersze=s.opcje.przeszklenie %}
+      {% include "admin/konfigurator/_opcje.html" with tytul="Dodatki" wiersze=s.opcje.dodatki udzial=1 %}
+      {% include "admin/konfigurator/_opcje.html" with tytul="Uchwyty" wiersze=s.opcje.uchwyt %}
+      {% include "admin/konfigurator/_opcje.html" with tytul="Rodzaje szkła" wiersze=s.opcje.szklo %}
+      {% include "admin/konfigurator/_opcje.html" with tytul="Kolory od środka" wiersze=s.opcje.kolor_wew %}
+      {% include "admin/konfigurator/_opcje.html" with tytul="Kolor paneli i zdobień" wiersze=s.opcje.kolor_paneli %}
+      {% include "admin/konfigurator/_opcje.html" with tytul="Kolor okuć" wiersze=s.opcje.okucia %}
+      {% include "admin/konfigurator/_opcje.html" with tytul="Szerokość skrzydła" wiersze=s.opcje.szerokosc %}
+    </div>
+  </section>
+
+  {# ---------------- ruch ---------------- #}
+  <section class="st-siatka st-2">
+    <div class="st-karta">
+      <h2>Źródła ruchu</h2>
+      <p class="st-pod">Zapytania i przychód przypisane do kanału pierwszej wizyty klienta.</p>
+      <table class="st-tabela">
+        <thead><tr><th>Kanał</th><th>Odwiedzający</th><th class="l">Zapyt.</th><th class="l">Konw.</th><th class="l">Zamów.</th><th class="l">Przychód</th></tr></thead>
+        <tbody>
+          {% for k in s.kanaly %}
+          <tr><td>{{ k.nazwa }}<small>{{ k.zrodla }}</small></td>
+              <td class="st-z-paskiem"><span class="st-pasek" style="--w: {{ k.pasek }}%"></span>{{ k.odwiedzajacy|intcomma }}</td>
+              <td class="l">{{ k.zapytania }}</td><td class="l">{{ k.konwersja|floatformat:1 }}%</td><td class="l">{{ k.zamowienia }}</td><td class="l">{{ k.przychod|floatformat:"0g" }} zł</td></tr>
+          {% empty %}<tr><td colspan="6" class="st-szare">Brak danych.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      {% if s.kampanie %}
+      <h3>Kampanie (utm_campaign)</h3>
+      <table class="st-tabela">
+        <thead><tr><th>Kampania</th><th class="l">Odwiedzający</th><th class="l">Zapytania</th><th class="l">Konwersja</th></tr></thead>
+        <tbody>{% for k in s.kampanie %}<tr><td>{{ k.nazwa }}</td><td class="l">{{ k.odwiedzajacy|intcomma }}</td><td class="l">{{ k.zapytania }}</td><td class="l">{{ k.konwersja|floatformat:1 }}%</td></tr>{% endfor %}</tbody>
+      </table>
+      {% endif %}
+    </div>
+    <div class="st-karta">
+      <h2>Kiedy klienci odwiedzają stronę</h2>
+      <p class="st-pod">Odsłony według dnia tygodnia i godziny. Dobra podpowiedź, kiedy puszczać reklamy i kiedy handlowcy powinni być pod telefonem.</p>
+      <div class="st-wykres st-heatmapa" data-wykres="heatmapa" data-seria="aktywnosc"></div>
+      <div class="st-siatka st-2 st-bez-odstepu">
+        <div>
+          <h3>Urządzenia</h3>
+          <table class="st-tabela">
+            <thead><tr><th>Typ</th><th class="l">Udział</th><th class="l">Zapyt.</th><th class="l">Konw.</th></tr></thead>
+            <tbody>{% for u in s.urzadzenia %}<tr><td>{{ u.nazwa }}</td><td class="l">{{ u.udzial|floatformat:0 }}%</td><td class="l">{{ u.zapytania }}</td><td class="l">{{ u.konwersja|floatformat:1 }}%</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Skąd są klienci</h3>
+          <table class="st-tabela">
+            <thead><tr><th>Miejscowość</th><th class="l">Zapytania</th></tr></thead>
+            <tbody>{% for m in s.miejscowosci %}<tr><td>{{ m.nazwa }}</td><td class="l">{{ m.n }}</td></tr>{% empty %}<tr><td colspan="2" class="st-szare">Brak danych.</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+      </div>
+      <h3>Najczęściej odwiedzane strony</h3>
+      <table class="st-tabela">
+        <thead><tr><th>Strona</th><th class="l">Odsłony</th><th class="l">Osoby</th></tr></thead>
+        <tbody>{% for p in s.strony %}<tr><td><code>{{ p.sciezka }}</code></td><td class="l">{{ p.n|intcomma }}</td><td class="l">{{ p.u|intcomma }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </section>
+
+  {# ---------------- ostatnie zapytania ---------------- #}
+  <section class="st-karta">
+    <h2>Ostatnie zapytania</h2>
+    <table class="st-tabela">
+      <thead><tr><th>Numer</th><th>Data</th><th>Klient</th><th>Model</th><th>Status</th><th>Handlowiec</th><th class="l">Cena orient.</th></tr></thead>
+      <tbody>
+        {% for z in s.ostatnie %}
+        <tr><td><a href="{% url 'admin:konfigurator_zapytanie_change' z.pk %}">{{ z.numer }}</a></td><td>{{ z.utworzono|naturaltime }}</td>
+            <td>{{ z.imie }}<small>{{ z.miejscowosc }}</small></td><td>{{ z.model.nazwa|default:"—" }}</td>
+            <td><span class="st-status st-status-{{ z.status }}"></span>{{ z.get_status_display }}</td>
+            <td>{{ z.handlowiec.get_full_name|default:"—" }}</td><td class="l">{{ z.cena_orientacyjna|floatformat:"0g" }} zł</td></tr>
+        {% empty %}<tr><td colspan="7" class="st-szare">Jeszcze nie ma zapytań.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <p class="st-stopka">Statystyki są anonimowe: odwiedzający to losowy identyfikator w ciasteczku, bez IP i danych osobowych. Wizyty pracowników zalogowanych do panelu nie są liczone.</p>
+</div>
+
+{{ s.wykresy|json_script:"dane-wykresow" }}
+<div class="st-dymek" id="st-dymek" role="status" hidden></div>
+<script src="{% static 'konfigurator/statystyki.js' %}" defer></script>
+{% endblock %}

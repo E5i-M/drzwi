@@ -1,0 +1,114 @@
+/* Dashboard statystyk w panelu admina. Kolory tekstu i tła biorą się
+   ze zmiennych Django admina, więc dashboard działa w trybie jasnym i ciemnym. */
+
+.st {
+  --seria-1: #257de0;
+  --lepiej: #2b8a3e;
+  --gorzej: #c92a2a;
+  --siatka: color-mix(in srgb, var(--body-fg) 10%, transparent);
+  --karta: var(--body-bg);
+  --tlo-karty: color-mix(in srgb, var(--body-fg) 3%, var(--body-bg));
+  --rampa: #cce3fd, #9dc8f7, #6aabf1, #338ced, #2370cd, #1757ac, #0e3d7e;
+  max-width: 1480px;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .st { --seria-1: #338ced; --lepiej: #51cf66; --gorzej: #ff6b6b; }
+}
+html[data-theme="dark"] .st { --seria-1: #338ced; --lepiej: #51cf66; --gorzej: #ff6b6b; }
+
+.st h1 { font-size: 24px; margin: 0 0 4px; font-weight: 600; }
+.st h2 { font-size: 15px; margin: 0 0 4px; font-weight: 600; background: none; color: var(--body-fg); padding: 0; text-transform: none; letter-spacing: 0; }
+.st h3 { font-size: 13px; margin: 20px 0 8px; font-weight: 600; color: var(--body-fg); }
+.st-opis, .st-pod { color: var(--body-quiet-color); margin: 0 0 14px; font-size: 13px; line-height: 1.5; }
+.st-pod b { color: var(--body-fg); font-weight: 600; }
+
+.st-naglowek { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+.st-filtry { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.st-filtry a { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--hairline-color); color: var(--body-fg); text-decoration: none; font-size: 13px; }
+.st-filtry a:hover { border-color: var(--link-fg); }
+.st-filtry a[aria-current] { background: var(--body-fg); color: var(--body-bg); border-color: var(--body-fg); }
+.st-filtry .st-eksport { margin-left: 10px; border-style: dashed; }
+
+.st-alarm { display: block; margin-bottom: 18px; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--gorzej); color: var(--body-fg) !important; text-decoration: none !important; background: color-mix(in srgb, var(--gorzej) 8%, transparent); font-size: 14px; }
+.st-alarm b { color: var(--gorzej); }
+
+.st-kafle { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.st-kafel { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 1px solid var(--hairline-color); border-radius: 10px; background: var(--tlo-karty); }
+.st-kafel-nazwa { font-size: 12px; color: var(--body-quiet-color); }
+.st-kafel-wartosc { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; color: var(--body-fg); }
+.st-kafel-wartosc small { font-size: 14px; font-weight: 500; margin-left: 4px; color: var(--body-quiet-color); }
+.st-zmiana { font-size: 12px; color: var(--body-quiet-color); font-variant-numeric: tabular-nums; }
+.st-zmiana.lepiej { color: var(--lepiej); }
+.st-zmiana.gorzej { color: var(--gorzej); }
+.st-zmiana small { color: var(--body-quiet-color); }
+
+.st-siatka { display: grid; gap: 16px; margin-bottom: 16px; }
+.st-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.st-bez-odstepu { margin-bottom: 0; gap: 4px 32px; }
+.st-karta { margin: 0 0 16px; padding: 20px 22px; border: 1px solid var(--hairline-color); border-radius: 10px; background: var(--karta); min-width: 0; }
+.st-siatka > .st-karta { margin: 0; }
+figure.st-karta figcaption { margin-bottom: 8px; }
+
+/* tabele */
+.st-tabela { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.st-tabela th { text-align: left; font-weight: 500; color: var(--body-quiet-color); font-size: 11.5px; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--hairline-color); background: none; text-transform: none; }
+.st-tabela td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--siatka); vertical-align: top; color: var(--body-fg); }
+.st-tabela tr:last-child td { border-bottom: 0; }
+.st-tabela .l { text-align: right; padding-right: 0; padding-left: 8px; white-space: nowrap; }
+.st-tabela td small { display: block; color: var(--body-quiet-color); font-size: 11.5px; }
+.st-szare, .st-szare td { color: var(--body-quiet-color) !important; }
+.st-z-paskiem { min-width: 120px; white-space: nowrap; }
+.st-pasek { display: inline-block; vertical-align: -1px; height: 8px; width: calc(var(--w) * .7); min-width: 2px; max-width: 70%; margin-right: 8px; border-radius: 0 4px 4px 0; background: var(--seria-1); }
+
+.st-status { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: var(--body-quiet-color); }
+.st-status-nowe { background: #f2a600; }
+.st-status-w_kontakcie { background: #257de0; }
+.st-status-oferta { background: #6a4ce2; }
+.st-status-zamowienie { background: #2b8a3e; }
+.st-status-zamkniete { background: #9c9c9c; }
+
+/* lejek */
+.st-lejek { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.st-lejek li { display: grid; grid-template-columns: minmax(130px, 190px) 1fr 104px; gap: 12px; align-items: center; font-size: 13px; padding: 0; }
+.st-lejek-nazwa { color: var(--body-fg); }
+.st-lejek-pasek { height: 22px; background: var(--siatka); border-radius: 4px; overflow: hidden; }
+.st-lejek-pasek i { display: block; height: 100%; width: var(--w); min-width: 2px; background: var(--seria-1); border-radius: 0 4px 4px 0; }
+.st-lejek-liczba { text-align: right; font-variant-numeric: tabular-nums; color: var(--body-quiet-color); }
+.st-lejek-liczba b { color: var(--body-fg); font-weight: 600; margin-right: 4px; }
+.st-lejek-liczba small { display: block; font-size: 11px; }
+.st-mini { list-style: none; margin: 22px 0 0; padding: 16px 0 0; border-top: 1px solid var(--hairline-color); display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.st-mini li { display: flex; flex-direction: column; font-size: 12px; color: var(--body-quiet-color); padding: 0; }
+.st-mini b { font-size: 20px; font-weight: 600; color: var(--body-fg); font-variant-numeric: tabular-nums; }
+
+/* wykresy (SVG rysowane w statystyki.js) */
+.st-wykres { position: relative; height: 200px; }
+.st-wykres svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.st-wykres .os text { fill: var(--body-quiet-color); font-size: 11px; font-variant-numeric: tabular-nums; }
+.st-wykres .os line { stroke: var(--siatka); }
+.st-wykres .linia { fill: none; stroke: var(--seria-1); stroke-width: 2; stroke-linejoin: round; }
+.st-wykres .pole { fill: var(--seria-1); opacity: .1; }
+.st-wykres .slupek { fill: var(--seria-1); }
+.st-wykres .slupek.aktywny, .st-wykres .kom.aktywny { stroke: var(--body-fg); stroke-width: 1.5; }
+.st-wykres .celownik { stroke: var(--body-quiet-color); stroke-dasharray: 3 3; }
+.st-wykres .punkt { fill: var(--seria-1); stroke: var(--body-bg); stroke-width: 2; }
+.st-wykres .pusto { fill: var(--body-quiet-color); font-size: 13px; }
+.st-heatmapa { height: 230px; margin-bottom: 8px; }
+.st-legenda { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--body-quiet-color); justify-content: flex-end; }
+.st-legenda i { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--rampa)); }
+
+.st-dymek { position: fixed; z-index: 1000; pointer-events: none; background: var(--body-fg); color: var(--body-bg); font-size: 12px; padding: 7px 10px; border-radius: 6px; box-shadow: 0 6px 20px rgb(0 0 0 / .2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.st-dymek b { display: block; font-size: 14px; }
+
+.st-stopka { color: var(--body-quiet-color); font-size: 12px; margin: 8px 0 24px; }
+
+@media (max-width: 1200px) {
+  .st-kafle { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .st-3, .st-2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .st-kafle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-lejek li { grid-template-columns: 1fr 110px; }
+  .st-lejek-pasek { grid-column: 1 / -1; grid-row: 2; }
+  .st-mini { grid-template-columns: repeat(2, 1fr); }
+}

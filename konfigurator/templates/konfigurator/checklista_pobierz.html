@@ -1,0 +1,53 @@
+{% extends "konfigurator/base.html" %}
+{% block tytul %}Checklista: wdrożenie konfiguratora 3D drzwi{% endblock %}
+{% block tresc %}
+<main class="strona checklista-dokument">
+  <header class="checklista-naglowek">
+    <div>
+      <p class="kicker">Checklista · {{ WYKONAWCA }}</p>
+      <h1>Wdrożenie konfiguratora 3D drzwi: od czego zacząć</h1>
+      <p class="lead">Zaznaczaj punkty, które masz gotowe. Postęp zapisuje się w tej przeglądarce. Nieodhaczone punkty to tematy na pierwszą rozmowę.</p>
+    </div>
+    <div class="checklista-akcje">
+      <div class="postep" aria-live="polite"><b id="postep-liczba">0</b> z <span id="postep-wszystkie">0</span> gotowe<div class="postep-pasek"><i id="postep-pasek"></i></div></div>
+      <button type="button" class="btn-glowny" onclick="window.print()">Zapisz jako PDF</button>
+    </div>
+  </header>
+
+  {% for s in sekcje %}
+  <section class="checklista-sekcja">
+    <h2><span>{{ forloop.counter|stringformat:"02d" }}</span>{{ s.tytul }}</h2>
+    <p>{{ s.wstep }}</p>
+    <ul>
+      {% for p in s.punkty %}
+      <li><label><input type="checkbox" data-id="{{ forloop.parentloop.counter }}-{{ forloop.counter }}"><span>{{ p }}</span></label></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+
+  <footer class="checklista-stopka">
+    <h2>Masz już większość punktów?</h2>
+    <p>Pokażemy, jak taki konfigurator wyglądałby z Twoją ofertą. Zacznij od <a href="{% url 'konfigurator' %}">demo</a> albo napisz do nas.</p>
+    <a class="btn-glowny" href="{{ WYKONAWCA_URL }}" target="_blank" rel="noopener">Porozmawiajmy o wdrożeniu</a>
+  </footer>
+</main>
+<script>
+  (() => {
+    const KLUCZ = "checklista-drzwi-3d";
+    const stan = JSON.parse(localStorage.getItem(KLUCZ) || "{}");
+    const pola = [...document.querySelectorAll(".checklista-sekcja input")];
+    const odswiez = () => {
+      const gotowe = pola.filter((p) => p.checked).length;
+      document.getElementById("postep-liczba").textContent = gotowe;
+      document.getElementById("postep-wszystkie").textContent = pola.length;
+      document.getElementById("postep-pasek").style.width = `${(gotowe / pola.length) * 100}%`;
+    };
+    pola.forEach((p) => {
+      p.checked = !!stan[p.dataset.id];
+      p.addEventListener("change", () => { stan[p.dataset.id] = p.checked; localStorage.setItem(KLUCZ, JSON.stringify(stan)); odswiez(); });
+    });
+    odswiez();
+  })();
+</script>
+{% endblock %}

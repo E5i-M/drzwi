@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block tytul %}Konfigurator drzwi 3D · {{ PRODUCENT }}{% endblock %}</title>
+  <meta name="description" content="{% block opis %}Skonfiguruj drzwi zewnętrzne w 3D: model, kolor, przeszklenie i dodatki. Wyślij zapytanie z gotowymi parametrami.{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='8' y='3' width='16' height='26' rx='1.5' fill='%231b1c1e'/%3E%3Ccircle cx='20' cy='17' r='1.6' fill='%23c79a5e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'konfigurator/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block klasa_body %}{% endblock %}">
+  <div class="pasek-demo">
+    <span><b>Demo</b> konfiguratora 3D dla producentów drzwi, zbudowane przez <a href="{{ WYKONAWCA_URL }}" target="_blank" rel="noopener">{{ WYKONAWCA }}</a>.</span>
+    <a class="pasek-demo-cta" href="{% url 'checklista' %}">Pobierz checklistę wdrożenia →</a>
+  </div>
+  <header class="naglowek">
+    <a class="znak" href="{% url 'konfigurator' %}"><span class="znak-ikona" aria-hidden="true"></span>{{ PRODUCENT }}</a>
+    <nav>
+      <a href="{% url 'konfigurator' %}" {% if request.resolver_match.url_name == 'konfigurator' %}aria-current="page"{% endif %}>Konfigurator</a>
+      <a href="{% url 'checklista' %}" {% if 'checklista' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Dla producentów</a>
+      <a href="{% url 'admin:index' %}">Panel handlowca</a>
+    </nav>
+  </header>
+  {% block tresc %}{% endblock %}
+</body>
+</html>

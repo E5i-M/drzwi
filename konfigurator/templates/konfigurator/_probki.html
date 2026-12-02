@@ -1,0 +1,25 @@
+<div class="probki" data-grupa="{{ nazwa }}">
+  {% if jak_skrzydlo %}
+  <label class="opcja probka" title="Panele w kolorze skrzydła">
+    <input type="radio" name="{{ nazwa }}" value="" checked>
+    <span class="kropka jak-skrzydlo"></span>
+    <span class="podpis">Jak skrzydło</span>
+  </label>
+  {% endif %}
+  {% for k in kolory %}
+  <label class="opcja probka" title="{{ k.nazwa }}{% if k.oznaczenie %} · {{ k.oznaczenie }}{% endif %}">
+    <input type="radio" name="{{ nazwa }}" value="{{ k.kod }}" {% if not jak_skrzydlo and k.kod == domyslny %}checked{% endif %}>
+    <span class="kropka faktura-{{ k.faktura }}{{ k.typ }}" style="--k: {{ k.hex }}"></span>
+    <span class="podpis">{{ k.nazwa }}</span>
+  </label>
+  {% endfor %}
+  <label class="opcja probka niestandardowa" hidden>
+    <input type="radio" name="{{ nazwa }}" value="">
+    <span class="kropka"></span>
+    <span class="podpis"></span>
+  </label>
+  {% if not bez_palety %}<button type="button" class="probka paleta-btn" data-paleta="{{ nazwa }}" data-tytul="{{ tytul }}">
+    <span class="kropka tecza" aria-hidden="true"></span>
+    <span class="podpis">Pełna paleta</span>
+  </button>{% endif %}
+</div>

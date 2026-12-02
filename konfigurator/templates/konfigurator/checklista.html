@@ -1,0 +1,38 @@
+{% extends "konfigurator/base.html" %}
+{% block tytul %}Checklista: wdrożenie konfiguratora 3D drzwi · {{ WYKONAWCA }}{% endblock %}
+{% block opis %}Planujesz konfigurator 3D drzwi na swojej stronie? Pobierz checklistę i sprawdź, od czego zacząć.{% endblock %}
+{% block tresc %}
+<main class="strona checklista-landing">
+  <section class="landing-tekst">
+    <p class="kicker">Dla producentów drzwi</p>
+    <h1>Produkujesz drzwi i&nbsp;myślisz o&nbsp;konfiguratorze&nbsp;3D na swojej stronie?</h1>
+    <p class="lead">W {{ WYKONAWCA }} tworzymy oprogramowanie, dzięki któremu klienci producentów sami wybierają modele drzwi, kolory, przeszklenia i dodatki, obserwując zmiany na bieżąco w podglądzie 3D.</p>
+    <ul class="korzysci">
+      <li><b>Zapytania z konkretnymi parametrami.</b> Model, kolor z obu stron, szkło, okucia, wymiar i kierunek. Bez dopytywania mailami.</li>
+      <li><b>Lepszy start dla handlowca.</b> Każde zapytanie ma podgląd 3D, cenę orientacyjną i link, który otwiera konfigurację klienta.</li>
+      <li><b>Oferta pod Twoją kontrolą.</b> Modele, kolory, dopłaty i reguły zmieniasz w panelu, bez programisty.</li>
+    </ul>
+    <a class="btn-drugi" href="{% url 'konfigurator' %}">Zobacz działające demo</a>
+  </section>
+
+  <section class="karta-formularza" aria-labelledby="tytul-checklisty">
+    <div class="okladka" aria-hidden="true">
+      <span>Checklista</span>
+      <b>Wdrożenie konfiguratora 3D drzwi</b>
+      <i>{{ liczba_punktow }} punktów · 7 obszarów</i>
+    </div>
+    <h2 id="tytul-checklisty">Pobierz checklistę i sprawdź, od czego zacząć</h2>
+    <p>Cele, oferta i reguły, ceny, materiały do 3D, proces sprzedaży, integracje i wdrożenie. Wszystko, co warto mieć przed pierwszą rozmową z wykonawcą.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <label class="pole"><span>E-mail służbowy</span><input type="email" name="email" value="{{ form.email.value|default:'' }}" required autocomplete="email">{% for e in form.email.errors %}<em class="blad">{{ e }}</em>{% endfor %}</label>
+      <label class="pole"><span>Firma <small>(opcjonalnie)</small></span><input name="firma" value="{{ form.firma.value|default:'' }}" autocomplete="organization"></label>
+      <label class="zgoda"><input type="checkbox" name="zgoda_rodo" {% if form.zgoda_rodo.value %}checked{% endif %}><span>{{ form.zgoda_rodo.label }}</span></label>
+      {% for e in form.zgoda_rodo.errors %}<em class="blad">{{ e }}</em>{% endfor %}
+      <label class="zgoda"><input type="checkbox" name="zgoda_kontakt" {% if form.zgoda_kontakt.value %}checked{% endif %}><span>{{ form.zgoda_kontakt.label }}</span></label>
+      <input type="text" name="strona" class="pulapka" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn-glowny" type="submit">Pobierz checklistę</button>
+    </form>
+  </section>
+</main>
+{% endblock %}
