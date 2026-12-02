@@ -120,6 +120,10 @@ Jak zbierane są dane (`konfigurator/analityka.py`):
 ## Produkcja
 
 - Ustaw `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0` i `DJANGO_ALLOWED_HOSTS` (`render.yaml` robi to na Render).
+- Na Render (zmienna `RENDER`) debug jest domyślnie wyłączony. Bez `DJANGO_SECRET_KEY` klucz jest losowany
+  przy każdym wdrożeniu, więc po deployu trzeba zalogować się ponownie.
+- `gunicorn.conf.py` przed startem robi migracje i wczytuje ofertę z danymi demo, gdy baza jest pusta.
+  Strona działa więc także wtedy, gdy Build Command to samo `pip install -r requirements.txt`.
 - Na Render darmowy dysk jest ulotny: zrzuty podglądów i SQLite znikają przy restarcie. Do
   prawdziwego użycia przejdź na PostgreSQL i zewnętrzny storage plików.
 - Strona ładuje three.js z jsDelivr i fonty z Google Fonts.

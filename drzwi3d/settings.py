@@ -4,9 +4,25 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# W produkcji ustaw DJANGO_SECRET_KEY i DJANGO_DEBUG=0
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-tylko-lokalnie-zmien-to-w-produkcji")
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+# Render ustawia zmienną RENDER: tam domyślnie wyłączamy tryb debug
+NA_RENDERZE = bool(os.environ.get("RENDER"))
+
+
+def _klucz_tajny():
+    if klucz := os.environ.get("DJANGO_SECRET_KEY"):
+        return klucz
+    if not NA_RENDERZE:
+        return "dev-tylko-lokalnie-zmien-to-w-produkcji"
+    # Brak klucza na serwerze: losujemy raz i trzymamy w pliku (do następnego wdrożenia)
+    import secrets
+    plik = BASE_DIR / ".klucz_tajny"
+    if not plik.exists():
+        plik.write_text(secrets.token_urlsafe(50))
+    return plik.read_text().strip()
+
+
+SECRET_KEY = _klucz_tajny()
+DEBUG = os.environ.get("DJANGO_DEBUG", "0" if NA_RENDERZE else "1") == "1"
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 CSRF_TRUSTED_ORIGINS = []
 
@@ -87,7 +103,7 @@ STORAGES = {
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
-SERWUJ_MEDIA = os.environ.get("DJANGO_SERWUJ_MEDIA", "0") == "1"
+SERWUJ_MEDIA = os.environ.get("DJANGO_SERWUJ_MEDIA", "1" if NA_RENDERZE else "0") == "1"
 
 # Zrzut podglądu 3D dołączany do zapytania (base64 PNG/JPEG)
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
