@@ -96,6 +96,9 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# WhiteNoise serwuje pliki także prosto z katalogów aplikacji, więc strona ma style i 3D
+# nawet wtedy, gdy collectstatic nie zostało uruchomione (np. inny Build Command na Renderze)
+WHITENOISE_USE_FINDERS = True
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
